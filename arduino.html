@@ -1,0 +1,34 @@
+const int ledPins[4] = {2, 3, 4, 5}; 
+
+const int btnPins[4] = {8, 9, 10, 11};
+
+bool ledEstado[4] = {false, false, false, false};
+bool btnUltimoEstado[4] = {HIGH, HIGH, HIGH, HIGH};
+unsigned long ultimoTiempo[4] = {0, 0, 0, 0};
+const unsigned long debounceDelay = 50;
+
+void setup() {
+  for (int i = 0; i < 4; i++) {
+    pinMode(ledPins[i], OUTPUT);
+    pinMode(btnPins[i], INPUT_PULLUP);
+    digitalWrite(ledPins[i], LOW);
+  }
+}
+
+void loop() {
+  unsigned long tiempoActual = millis();
+
+  for (int i = 0; i < 4; i++) {
+    bool lectura = digitalRead(btnPins[i]);
+
+    if (lectura == LOW && btnUltimoEstado[i] == HIGH) {
+      if (tiempoActual - ultimoTiempo[i] > debounceDelay) {
+        ledEstado[i] = !ledEstado[i];
+        digitalWrite(ledPins[i], ledEstado[i] ? HIGH : LOW);
+        ultimoTiempo[i] = tiempoActual;
+      }
+    }
+
+    btnUltimoEstado[i] = lectura;
+  }
+}
